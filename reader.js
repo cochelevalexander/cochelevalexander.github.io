@@ -4,9 +4,10 @@ const utf8=new TextEncoder(), textOf=b=>new TextDecoder().decode(b);
 const from64=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')), c=>c.charCodeAt(0));
 const root=new URL('.',location.href);
 const aborter=new AbortController();
-const pages={tree:'family-tree.html',evidence:'evidence.html',report:'all-lines.html',people:'family-people.html',line:'gerasimenko-line.html',pdf:'all-lines.pdf'};
+const pages={tree:'family-tree.html',evidence:'people-status.html',report:'all-lines.html',people:'family-people.html',line:'gerasimenko-line.html',pdf:'all-lines.pdf'};
 let linkKey=location.hash.match(/^#k=([\w-]{43})$/)?.[1];
 if(location.hash) history.replaceState(null,'',location.pathname);
+let rosterView=null;
 let unlockKey=null,files=null,current=null,navStack=[],serial=0,timeoutId=null,noticeTimer=null;
 const objUrls=new Set();
 function own(blob){const url=URL.createObjectURL(blob);objUrls.add(url);return url}
@@ -55,13 +56,13 @@ async function file(name){
 }
 function refreshLock(){if(!unlockKey)return;clearTimeout(timeoutId);timeoutId=setTimeout(logout,30*60*1000)}
 function logout(){
- clearTimeout(timeoutId);serial++;aborter.abort();forgetAlbum();unlockKey=null;files=null;linkKey=null;navStack=[];
+ clearTimeout(timeoutId);serial++;aborter.abort();forgetAlbum();rosterView=null;unlockKey=null;files=null;linkKey=null;navStack=[];
  el('canvas').replaceChildren();el('picture').replaceChildren();el('viewer').hidden=true;
  el('enter').reset();el('gate').hidden=false;
  for(const u of objUrls)release(u);
  location.replace(root.href);
 }
-window.addEventListener('pagehide',()=>{if(unlockKey){forgetAlbum();el('viewer').hidden=true;el('canvas').replaceChildren();el('picture').replaceChildren();for(const u of objUrls)release(u);unlockKey=null;files=null;}});
+window.addEventListener('pagehide',()=>{if(unlockKey){forgetAlbum();rosterView=null;el('viewer').hidden=true;el('canvas').replaceChildren();el('picture').replaceChildren();for(const u of objUrls)release(u);unlockKey=null;files=null;}});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.replace(root.href)});
 el('exit').onclick=logout;
 el('enter').onsubmit=async ev=>{
@@ -88,7 +89,7 @@ el('enter').onsubmit=async ev=>{
   el('pass').value='';el('pass').focus()
  }finally{el('submit').disabled=false}
 };
-async function openFile(route,record=true){
+async function openFile(route,record=true,restore=null){
  if(!unlockKey)return;
  refreshLock();
  const [name,anchor]=route.split('#',2),info=files[name];
@@ -100,14 +101,18 @@ async function openFile(route,record=true){
    const source=await b.text(),fr=document.createElement('iframe');
    if(run!==serial)return;
    fr.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
-   fr.title=name===pages.evidence?'Достоверность сведений':'Материалы архива';fr.referrerPolicy='no-referrer';
+   fr.title=name===pages.evidence?'Достоверность по людям':name==='evidence.html'?'Проверка отдельных фактов':'Материалы архива';fr.referrerPolicy='no-referrer';
    fr.addEventListener('load',syncSize);
+   if(name===pages.evidence&&restore)fr.addEventListener('load',()=>{
+    if(unlockKey&&fr===el('canvas').querySelector('iframe'))fr.contentWindow.postMessage({action:'rosterRestore',view:restore},'*')
+   },{once:true});
    fr.name=/^[\w-]+$/.test(anchor||'')?anchor:'';
    fr.srcdoc=source;
-   if(record&&current&&current!==route)navStack.push(current);
+   if(record&&current&&current!==route)navStack.push({route:current,view:rosterView});
+   rosterView=null;
    current=route;el('back').disabled=!navStack.length;
    el('canvas').replaceChildren(fr);
-   document.querySelectorAll('nav button').forEach(btn=>btn.setAttribute('aria-current',name===pages[btn.dataset.page]?'page':'false'));
+   document.querySelectorAll('nav button').forEach(btn=>btn.setAttribute('aria-current',(name===pages[btn.dataset.page]||(name==='evidence.html'&&btn.dataset.page==='evidence'))?'page':'false'));
   }else if(info.type.startsWith('image/')){
    const img=new Image();img.alt='Снимок документа';img.src=own(b);
    el('picture').classList.remove('full');el('scale').textContent='Увеличить';
@@ -123,13 +128,14 @@ async function openFile(route,record=true){
 el('light').onclose=()=>{release(el('download').href);el('download').removeAttribute('href');el('picture').replaceChildren()};
 el('close').onclick=()=>el('light').close();
 el('scale').onclick=()=>{el('scale').textContent=el('picture').classList.toggle('full')?'По размеру окна':'Увеличить'};
-el('back').onclick=()=>{if(navStack.length)openFile(navStack.pop(),false)};
+el('back').onclick=()=>{if(navStack.length){const prior=navStack.pop();openFile(prior.route,false,prior.view)}};
 document.querySelectorAll('[data-page]').forEach(btn=>btn.onclick=()=>openFile(pages[btn.dataset.page]));
 window.addEventListener('message',async event=>{
  const w=el('canvas').querySelector('iframe')?.contentWindow;
  if(!unlockKey||!w||event.source!==w||!event.data)return;
  const {action,path}=event.data;
  if(action==='active'){refreshLock();return}
+ if(action==='rosterView'&&current?.split('#')[0]===pages.evidence){rosterView=event.data.view;return}
  if(typeof path!=='string')return;
  if(action==='open'){openFile(path);return}
  if(action!=='image'||!Object.hasOwn(files,path)||!files[path].type.startsWith('image/'))return;
