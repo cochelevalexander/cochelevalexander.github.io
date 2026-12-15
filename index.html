@@ -37,11 +37,22 @@
  <header>
   <button id="back" title="Назад" aria-label="Назад">←</button>
   <strong>Семейный архив</strong>
-  <nav aria-label="Архив"><button data-page="tree">Веер</button><button data-page="report">Отчёт</button><button data-page="people">Люди</button><button data-page="line">Прямая линия</button><button data-page="pdf">PDF</button></nav>
+  <nav aria-label="Архив"><button data-page="tree">Веер</button><button data-page="evidence">Достоверность</button><button data-page="report">Отчёт</button><button data-page="people">Люди</button><button data-page="line">Прямая линия</button><button data-page="pdf">PDF</button></nav>
   <button id="exit">Выйти</button>
  </header>
  <div id="canvas"></div>
  <div id="notice" role="status" hidden></div>
 </div>
 <dialog id="light"><div class="bar"><button id="scale">Увеличить</button><a id="download" href="#" download>Скачать</a><button id="close">Закрыть</button></div><div id="picture"></div></dialog>
+<dialog id="album" aria-labelledby="apTitle">
+ <form id="apForm">
+ <h2 id="apTitle">Фото в карточке</h2><p id="apName"></p>
+ <p id="apInfo">Этот снимок будет храниться в зашифрованном виде только в данном браузере на этом устройстве. После очистки данных сайта он исчезнет. Сохраните оригинал у себя.</p>
+ <img id="apThumb" alt="Предпросмотр снимка" hidden>
+ <label for="apFile">Выберите один портрет</label>
+ <input id="apFile" type="file" accept="image/jpeg,image/png,image/webp">
+ <small>JPEG, PNG или WebP до 12 МБ</small>
+ <p id="apMsg" role="status"></p>
+ <div class="apButtons"><button id="apRemove" type="button" hidden>Удалить моё фото</button><button id="apCancel" type="button">Отмена</button><button id="apSave" disabled>Сохранить фото</button></div>
+ </form></dialog>
 </body></html>

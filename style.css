@@ -44,3 +44,13 @@ dialog::backdrop{background:#102b29ce}
 @media(max-width:940px){header strong{font-size:16px;margin-right:4px}nav{gap:1px}nav button{padding:7px 9px}}
 @media(max-width:800px){#gate{grid-template-columns:1fr;grid-template-rows:auto 1fr}.cover{padding:24px 7vw 26px}.seal{font-size:11px}.seal svg{width:28px;height:32px}.coverText{padding:0;margin:20px 0 0}.eyebrow,.sub,.lockbadge{display:none}h1{margin:0;font-size:clamp(38px,9vw,54px)}#motif{width:84%;transform:translate(36%,52%)}.access{padding:32px 7vw;place-items:start center}.hint{margin-bottom:20px}header{flex-wrap:wrap;padding:6px 10px 4px}nav{order:3;overflow:auto;width:100%;justify-content:space-between}nav button{font-size:14px;padding:7px}#exit{font-size:14px;padding:5px 10px}#back{padding:4px 8px}#secretLine label{margin-top:12px}}
 @media(max-height:550px) and (min-width:801px){.coverText{margin:30px 0;padding:0}.access{padding:20px 45px}.hint{margin-bottom:15px}.lockbadge{display:none}}
+
+@media(max-width:980px){header strong{display:none}header{justify-content:space-between}#exit{margin-left:0}nav{gap:1px}nav button{padding:7px 8px}}
+@media(max-width:800px){header strong{display:block}nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 5px}nav button{white-space:normal;font-size:clamp(12.5px,3.55vw,15px);padding:6px 1px;line-height:1.15;min-height:32px}nav button[aria-current=page]{box-shadow:inset 0 -2px #dcbe86}}
+@media(min-width:535px) and (max-width:800px){nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}nav button{padding:6px 4px;font-size:14px}}
+#album{width:min(94vw,480px);padding:22px 26px;max-height:92dvh;overflow:auto}
+#album h2{font:normal 28px Georgia,serif;margin:3px 0 8px}#apName{font-weight:600;margin:0}#apInfo{font-size:14px;line-height:1.5;color:#465b54}
+#apThumb{display:block;max-height:29vh;max-width:100%;margin:auto;border-radius:6px}
+#apFile{height:auto;padding:8px;font-size:14px}#apForm small{color:#405e54}#apMsg{color:#924329;min-height:1.3em;font-size:14px}
+.apButtons{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}.apButtons button{border:1px solid #bdcbc0;border-radius:6px;padding:10px;font-size:14px}
+#apSave{color:white;background:#19493e}#apRemove{color:#913c27;margin-right:auto;border-color:transparent}.apButtons :disabled{opacity:.55}
